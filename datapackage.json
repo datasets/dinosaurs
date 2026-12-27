@@ -1,0 +1,443 @@
+{
+  "name": "dinosaurs",
+  "title": "List of Dinosaurs: Every Known Species",
+  "description": "Six in ten known dinosaurs were named after the year 2000, and a new one turns up about every ten days. All 1,450 species, with who named them and when, when they lived, their group and the countries where they were found.",
+  "keywords": [
+    "list of dinosaurs",
+    "dinosaur names",
+    "dinosaur species",
+    "dinosaurs by country",
+    "dinosaurs by period",
+    "new dinosaurs",
+    "Jurassic dinosaurs",
+    "Cretaceous dinosaurs"
+  ],
+  "licenses": [
+    {
+      "name": "CC0-1.0",
+      "title": "CC0 1.0",
+      "path": "https://paleobiodb.org/data1.2/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Paleobiology Database",
+      "path": "https://paleobiodb.org/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 400,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "species": {
+          "key": "species",
+          "maxKeyLoss": 0.03
+        },
+        "named-by-decade": {
+          "key": "decade",
+          "maxKeyLoss": 0
+        },
+        "countries": {
+          "key": "country",
+          "maxKeyLoss": 0.03
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "species",
+      "path": "data/species.csv",
+      "title": "Every dinosaur species",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "species"
+        ],
+        "fields": [
+          {
+            "name": "species",
+            "type": "string",
+            "description": "Scientific name."
+          },
+          {
+            "name": "genus",
+            "type": "string",
+            "description": "First part of the name, such as Tyrannosaurus."
+          },
+          {
+            "name": "named_by",
+            "type": "string",
+            "description": "Who first described the species."
+          },
+          {
+            "name": "year_named",
+            "type": "year",
+            "description": "Year it was first described."
+          },
+          {
+            "name": "original_name_changed",
+            "type": "string",
+            "description": "Yes if the species has since moved to another genus."
+          },
+          {
+            "name": "group",
+            "type": "string",
+            "description": "Broad group."
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "description": "Triassic, Jurassic or Cretaceous."
+          },
+          {
+            "name": "oldest_million_years_ago",
+            "type": "number",
+            "description": "Oldest age of its fossils, million years ago."
+          },
+          {
+            "name": "youngest_million_years_ago",
+            "type": "number",
+            "description": "Youngest age of its fossils, million years ago."
+          },
+          {
+            "name": "stage",
+            "type": "string",
+            "description": "Geological stage or stages the fossils come from."
+          },
+          {
+            "name": "countries",
+            "type": "string",
+            "description": "Countries where it has been found, today's borders."
+          },
+          {
+            "name": "fossil_records",
+            "type": "integer",
+            "description": "Finds in the database. One find is one species at one site and layer, however many skeletons."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "description": "The species in the Paleobiology Database."
+          }
+        ]
+      }
+    },
+    {
+      "name": "named-by-decade",
+      "path": "data/named-by-decade.csv",
+      "title": "Dinosaur species named in each decade",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "decade"
+        ],
+        "fields": [
+          {
+            "name": "decade",
+            "type": "integer",
+            "description": "First year of the decade."
+          },
+          {
+            "name": "species_named",
+            "type": "integer",
+            "description": "Species named, of those still accepted."
+          },
+          {
+            "name": "complete",
+            "type": "string",
+            "description": "No for the decade still under way."
+          }
+        ]
+      }
+    },
+    {
+      "name": "countries",
+      "path": "data/countries.csv",
+      "title": "Dinosaur species found in each country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, today's borders."
+          },
+          {
+            "name": "species",
+            "type": "integer",
+            "description": "Species found there."
+          },
+          {
+            "name": "species_found_only_here",
+            "type": "integer",
+            "description": "Species found in no other country."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "named-by-decade",
+      "title": "Most of the dinosaurs we know were named after 2000",
+      "description": "Dinosaur species named in each decade, of those scientists still accept, birds left out. The 2010s brought 383 new ones, about 38 a year. The whole nineteenth century brought fewer than 100.",
+      "resources": [
+        "named-by-decade"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 520,
+        "transform": [
+          {
+            "calculate": "datum.decade + 's'",
+            "as": "dl"
+          },
+          {
+            "calculate": "toNumber(datum.species_named)",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.complete == 'no' ? format(datum.v, ',d') + ' so far' : format(datum.v, ',d')",
+            "as": "lab"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "y": {
+                "field": "dl",
+                "type": "nominal",
+                "sort": "ascending",
+                "axis": {
+                  "title": "",
+                  "ticks": false,
+                  "domain": false,
+                  "labelFontSize": 13,
+                  "labelLimit": 190,
+                  "labelColor": "#111827"
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": null,
+                "scale": {
+                  "domain": [
+                    0,
+                    460
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "toNumber(datum.decade) >= 2000",
+                  "value": "#111827"
+                },
+                "value": "#c9ced6"
+              },
+              "tooltip": [
+                {
+                  "field": "dl",
+                  "type": "nominal",
+                  "title": "Decade"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Species named"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 4,
+              "fontSize": 13,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "dl",
+                "type": "nominal",
+                "sort": "ascending",
+                "axis": {
+                  "title": "",
+                  "ticks": false,
+                  "domain": false,
+                  "labelFontSize": 13,
+                  "labelLimit": 190,
+                  "labelColor": "#111827"
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": null,
+                "scale": {
+                  "domain": [
+                    0,
+                    460
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "countries",
+      "title": "China has given us more dinosaurs than any other country",
+      "description": "Dinosaur species found in each country, top ten. China has 332 and the United States 282. Of the species named since 2000, China has 229 and the United States 143. Species found in several countries count in each.",
+      "resources": [
+        "countries"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "window": [
+              {
+                "op": "row_number",
+                "as": "rk"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rk <= 10"
+          },
+          {
+            "calculate": "toNumber(datum.species)",
+            "as": "v"
+          },
+          {
+            "calculate": "format(datum.v, ',d')",
+            "as": "lab"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": {
+                  "field": "v",
+                  "op": "max",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": "",
+                  "ticks": false,
+                  "domain": false,
+                  "labelFontSize": 13,
+                  "labelLimit": 190,
+                  "labelColor": "#111827"
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": null,
+                "scale": {
+                  "domain": [
+                    0,
+                    390
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.country == 'China'",
+                  "value": "#111827"
+                },
+                "value": "#c9ced6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Species found"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 4,
+              "fontSize": 13,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": {
+                  "field": "v",
+                  "op": "max",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": "",
+                  "ticks": false,
+                  "domain": false,
+                  "labelFontSize": 13,
+                  "labelLimit": 190,
+                  "labelColor": "#111827"
+                }
+              },
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": null,
+                "scale": {
+                  "domain": [
+                    0,
+                    390
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
